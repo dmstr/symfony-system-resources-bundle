@@ -4,6 +4,22 @@
 
 All notable changes to this bundle. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [SemVer](https://semver.org/) and come from the Git tags.
 
+## [Unreleased]
+
+### Changed
+
+- README restructured into Introduction, Installation, Configuration, Usage and Features; the details moved to `docs/` (resources, pruning, permissions, upgrading, development).
+- The package description no longer says read-only.
+- The test fixture uses the Doctrine default migrations namespace.
+
+### Fixed
+
+- `symfony/expression-language` is a runtime requirement: every operation uses a `security` expression, and without the package API Platform answered each request with 500. It was only a dev dependency.
+
+### Added
+
+- `LICENSE` file (MIT, as declared in `composer.json`).
+
 ## [0.6.0] - 2026-11-27
 
 ### Changed
@@ -79,9 +95,12 @@ Use the za7-core release that ships the permission voter, map `sysres:messenger_
 
 - Initial release: `MessengerMessage` and `DoctrineMigrationVersion` as read-only API Platform resources under `/admin`.
 
+[Unreleased]: https://github.com/dmstr/symfony-system-resources-bundle/compare/0.6.0...HEAD
+[0.6.0]: https://github.com/dmstr/symfony-system-resources-bundle/compare/0.5.1...0.6.0
+[0.5.1]: https://github.com/dmstr/symfony-system-resources-bundle/compare/0.5.0...0.5.1
+[0.5.0]: https://github.com/dmstr/symfony-system-resources-bundle/compare/0.4.0...0.5.0
+[0.4.0]: https://github.com/dmstr/symfony-system-resources-bundle/compare/0.3.0...0.4.0
 [0.3.0]: https://github.com/dmstr/symfony-system-resources-bundle/compare/0.2.0...0.3.0
 [0.2.0]: https://github.com/dmstr/symfony-system-resources-bundle/compare/0.1.1...0.2.0
 [0.1.1]: https://github.com/dmstr/symfony-system-resources-bundle/compare/0.1.0...0.1.1
 [0.1.0]: https://github.com/dmstr/symfony-system-resources-bundle/releases/tag/0.1.0
-
-<!-- - revised 2026-11-27 (release 0.6.0) -->
