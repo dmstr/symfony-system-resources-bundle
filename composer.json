@@ -1,6 +1,6 @@
 {
     "name": "dmstr/symfony-system-resources-bundle",
-    "description": "Read-only API Platform admin resources for Symfony framework-internal tables: messenger_messages, doctrine_migration_versions.",
+    "description": "API Platform admin resources for Symfony framework-internal tables (messenger_messages, doctrine_migration_versions), with per-queue pruning of Messenger messages.",
     "type": "symfony-bundle",
     "license": "MIT",
     "authors": [
