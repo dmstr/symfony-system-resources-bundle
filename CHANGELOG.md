@@ -4,6 +4,12 @@
 
 All notable changes to this bundle. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [SemVer](https://semver.org/) and come from the Git tags.
 
+## [0.6.1] - 2026-12-15
+
+### Changed
+
+- Requires `dmstr/openapi-json-schema-bundle` `^0.7.0`; `^0.6.0` is no longer allowed. Invalid input of the prune operation `messenger_message_prune` and of its command is therefore rejected with the dependency's `Dmstr\OpenApiJsonSchema\Exception\InputValidationException` instead of Symfony's `UnprocessableEntityHttpException`, malformed JSON with `MalformedInputException` instead of `BadRequestHttpException`. Status codes (422, 400) and message texts are unchanged, so REST responses and the command output are the same; code that catches the two Symfony classes or `HttpException` around the operation no longer matches (`HttpExceptionInterface` and `\RuntimeException` still do).
+
 ## [0.6.0] - 2026-11-27
 
 ### Changed
