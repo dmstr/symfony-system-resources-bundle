@@ -5,6 +5,7 @@ declare(strict_types=1);
 
 namespace Dmstr\SymfonySystemResources\Tests\Service;
 
+use Dmstr\OpenApiJsonSchema\Exception\InputValidationException;
 use Dmstr\OpenApiJsonSchema\Service\InputSchemaValidator;
 use Dmstr\OpenApiJsonSchema\Service\OperationInputSchemaResolver;
 use Dmstr\SymfonySystemResources\Command\PruneMessengerMessagesCommand;
@@ -16,7 +17,6 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
-use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use ApiPlatform\Metadata\Post;
 
 /**
@@ -73,13 +73,13 @@ final class MessengerMessagePrunerTest extends TestCase
             ->process(null, new Post());
         self::assertSame(2, $result->deleted);
 
-        $this->expectException(UnprocessableEntityHttpException::class);
+        $this->expectException(InputValidationException::class);
         $this->processor('{"days": 30}')->process(null, new Post());
     }
 
     public function testInvalidDaysAreRejected(): void
     {
-        $this->expectException(UnprocessableEntityHttpException::class);
+        $this->expectException(InputValidationException::class);
         $this->processor('{"queueName": "failed", "days": 0}')->process(null, new Post());
     }
 

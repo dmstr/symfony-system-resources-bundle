@@ -6,6 +6,10 @@ All notable changes to this bundle. The format follows [Keep a Changelog](https:
 
 ## [Unreleased]
 
+### Added
+
+- `LICENSE` file (MIT, as declared in `composer.json`).
+
 ### Changed
 
 - README restructured into Introduction, Installation, Configuration, Usage and Features; the details moved to `docs/` (resources, pruning, permissions, upgrading, development).
@@ -16,9 +20,11 @@ All notable changes to this bundle. The format follows [Keep a Changelog](https:
 
 - `symfony/expression-language` is a runtime requirement: every operation uses a `security` expression, and without the package API Platform answered each request with 500. It was only a dev dependency.
 
-### Added
+## [0.6.1] - 2026-12-15
 
-- `LICENSE` file (MIT, as declared in `composer.json`).
+### Changed
+
+- Requires `dmstr/openapi-json-schema-bundle` `^0.7.0`; `^0.6.0` is no longer allowed. Invalid input of the prune operation `messenger_message_prune` and of its command is therefore rejected with the dependency's `Dmstr\OpenApiJsonSchema\Exception\InputValidationException` instead of Symfony's `UnprocessableEntityHttpException`, malformed JSON with `MalformedInputException` instead of `BadRequestHttpException`. Status codes (422, 400) and message texts are unchanged, so REST responses and the command output are the same; code that catches the two Symfony classes or `HttpException` around the operation no longer matches (`HttpExceptionInterface` and `\RuntimeException` still do).
 
 ## [0.6.0] - 2026-11-27
 
@@ -95,7 +101,8 @@ Use the za7-core release that ships the permission voter, map `sysres:messenger_
 
 - Initial release: `MessengerMessage` and `DoctrineMigrationVersion` as read-only API Platform resources under `/admin`.
 
-[Unreleased]: https://github.com/dmstr/symfony-system-resources-bundle/compare/0.6.0...HEAD
+[Unreleased]: https://github.com/dmstr/symfony-system-resources-bundle/compare/0.6.1...HEAD
+[0.6.1]: https://github.com/dmstr/symfony-system-resources-bundle/compare/0.6.0...0.6.1
 [0.6.0]: https://github.com/dmstr/symfony-system-resources-bundle/compare/0.5.1...0.6.0
 [0.5.1]: https://github.com/dmstr/symfony-system-resources-bundle/compare/0.5.0...0.5.1
 [0.5.0]: https://github.com/dmstr/symfony-system-resources-bundle/compare/0.4.0...0.5.0

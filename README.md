@@ -8,7 +8,7 @@ API Platform admin resources for two framework-internal tables: `messenger_messa
 
 ## Installation
 
-Requirements: PHP >= 8.5, Symfony 7 with SecurityBundle, Messenger and ExpressionLanguage, API Platform 4, Doctrine ORM 3, Doctrine Migrations, [dmstr/openapi-json-schema-bundle](https://github.com/dmstr/openapi-json-schema-bundle) ^0.6. The tables `messenger_messages` and `doctrine_migration_versions` must already exist; the bundle maps them and manages no schema.
+Requirements: PHP >= 8.5, Symfony 7 with SecurityBundle, Messenger and ExpressionLanguage, API Platform 4, Doctrine ORM 3, Doctrine Migrations, [dmstr/openapi-json-schema-bundle](https://github.com/dmstr/openapi-json-schema-bundle) ^0.7. The tables `messenger_messages` and `doctrine_migration_versions` must already exist; the bundle maps them and manages no schema.
 
 ```bash
 composer require dmstr/symfony-system-resources-bundle
