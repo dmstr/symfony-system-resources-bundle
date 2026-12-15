@@ -29,12 +29,12 @@ final class DoctrineMigrationVersionTest extends TestCase
     {
         $executedAt = new \DateTime('2026-06-10 11:00:00');
         $version = $this->hydrate([
-            'version' => 'Herzog\\Migrations\\Version20260610110000',
+            'version' => 'DoctrineMigrations\\Version20260610110000',
             'executedAt' => $executedAt,
             'executionTime' => 1234,
         ]);
 
-        self::assertSame('Herzog\\Migrations\\Version20260610110000', $version->getVersion());
+        self::assertSame('DoctrineMigrations\\Version20260610110000', $version->getVersion());
         self::assertSame($executedAt, $version->getExecutedAt());
         self::assertSame(1234, $version->getExecutionTime());
     }

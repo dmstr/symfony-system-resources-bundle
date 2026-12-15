@@ -2,95 +2,70 @@
 
 # dmstr/symfony-system-resources-bundle
 
-Read-only API Platform admin resources for two framework-internal tables: `messenger_messages` (Symfony Messenger Doctrine transport) and `doctrine_migration_versions` (Doctrine Migrations). Operators can inspect queued and failed messages and the applied migrations through the API instead of opening a database shell.
+[![Packagist](https://img.shields.io/packagist/v/dmstr/symfony-system-resources-bundle)](https://packagist.org/packages/dmstr/symfony-system-resources-bundle) [![Tests](https://github.com/dmstr/symfony-system-resources-bundle/actions/workflows/tests.yml/badge.svg)](https://github.com/dmstr/symfony-system-resources-bundle/actions/workflows/tests.yml) [![License](https://img.shields.io/packagist/l/dmstr/symfony-system-resources-bundle)](LICENSE)
+
+API Platform admin resources for two framework-internal tables: `messenger_messages` (Symfony Messenger Doctrine transport) and `doctrine_migration_versions` (Doctrine Migrations). Operators inspect queued and failed messages and the applied migrations through the API instead of a database shell, and delete old messages of a queue, usually the failure queue. Access is guarded by permission attributes, not by roles.
 
 ## Installation
+
+Requirements: PHP >= 8.5, Symfony 7 with SecurityBundle, Messenger and ExpressionLanguage, API Platform 4, Doctrine ORM 3, Doctrine Migrations, [dmstr/openapi-json-schema-bundle](https://github.com/dmstr/openapi-json-schema-bundle) ^0.7. The tables `messenger_messages` and `doctrine_migration_versions` must already exist; the bundle maps them and manages no schema.
 
 ```bash
 composer require dmstr/symfony-system-resources-bundle
 ```
 
-Register the bundle in `config/bundles.php`:
+Symfony Flex registers the bundle. Without Flex, add it and dmstr/openapi-json-schema-bundle to `config/bundles.php`:
 
 ```php
-return [
-    // ...
-    Dmstr\SymfonySystemResources\SymfonySystemResourcesBundle::class => ['all' => true],
-];
+Dmstr\OpenApiJsonSchema\OpenApiJsonSchemaBundle::class => ['all' => true],
+Dmstr\SymfonySystemResources\SymfonySystemResourcesBundle::class => ['all' => true],
 ```
 
-## Requirements
+## Configuration
 
-- PHP >= 8.5.
-- Symfony SecurityBundle registered in the application. Without it API Platform ignores the `security` expression and both resources would be open to anyone, so the bundle requires it.
-- API Platform 4 and Doctrine ORM.
-- The tables already exist: `messenger_messages` from the Messenger Doctrine transport and `doctrine_migration_versions` from Doctrine Migrations. The bundle maps them read-only and manages no schema.
+The bundle has no configuration tree. What the application decides is who may use it: every operation checks one permission attribute.
 
-## Resources
-
-Both resources offer item and collection reads only and appear under the OpenAPI tag `System`.
-
-| Route | Entity | Permission |
-|---|---|---|
-| `/api/admin/messenger_messages` | `MessengerMessage` | `sysres:messenger_read` |
-| `/api/admin/migration_versions` | `DoctrineMigrationVersion` | `sysres:migration_read` |
-
-### Pruning Messenger messages
-
-The Doctrine transport deletes a message once it is handled. What accumulates in `messenger_messages` is mostly the failure transport's queue: every failed message with its stack trace. Three entry points delete the messages of **one** queue created more than `days` days ago (default 30):
-
-| Entry point | Input |
+| Permission | Grants |
 |---|---|
-| `POST /api/admin/messenger_messages/prune` (operation `messenger_message_prune`, permission `sysres:messenger_prune`) | `{"queueName": "failed", "days": 30, "dryRun": false}`, schema `src/Entity/MessengerMessage/prune.input.json`, published as the OpenAPI request body |
-| `bin/console app:messenger-messages:prune --queue=failed --days=30 [--dry-run]` | validated against the same schema |
-| message `Dmstr\SymfonySystemResources\Message\PruneMessengerMessages('failed', days: 30)` | for the application's scheduler |
+| `sysres:messenger_read` | read Messenger messages |
+| `sysres:migration_read` | read migration versions |
+| `sysres:messenger_prune` | delete old messages of a queue |
 
-`POST /api/admin/messenger_messages/prune` carries `extraProperties: ['custom_action' => true]`, so consumers that classify custom actions by this marker (api-platform-utils-bundle 0.8 and later) keep listing it as an action in the Hydra documentation.
+The application needs a security voter that decides these attributes. Without one, every authenticated request gets 403, administrators included. [docs/permissions.md](docs/permissions.md) describes the voter contract and shows a minimal voter.
 
-`queueName` is required and has no default: pruning a working queue deletes work that was never done. If a working queue grows, the workers do not keep up; that is not solved by pruning.
-
-On MySQL the first run on a large table writes every deleted row to the binary log; check the free disk space and start with a dry run. `OPTIMIZE TABLE messenger_messages` returns the freed space to the file system afterwards.
-
-## Permissions
-
-Access is checked against three permission attributes, not against a role:
-
-- `sysres:messenger_read` for the Messenger messages
-- `sysres:migration_read` for the migration versions
-- `sysres:messenger_prune` for deleting old messages of a queue
-
-The constants are `Dmstr\SymfonySystemResources\Security\SystemResourcesPermissions::MESSENGER_READ`, `::MIGRATION_READ` and `::MESSENGER_PRUNE`. The bundle registers the attributes at the container tag `za7_core.permission`. The voter that decides them and the map from permission to roles come from `hrzg/za7-core`; this bundle has no dependency on za7-core, no configuration of its own and no default map. Which roles may read is therefore decided by the application:
-
-```yaml
-# config/packages/za7_core.yaml
-za7_core:
-    permissions:
-        sysres:messenger_read: [<your-admin-role>]
-        sysres:migration_read: [<your-admin-role>]
-        sysres:messenger_prune: [<your-admin-role>]
-```
-
-## Running without za7-core
-
-Without za7-core you need your own security voter that supports `sysres:messenger_read`, `sysres:migration_read` and `sysres:messenger_prune`. If no voter handles the attributes, every request is denied with 403, administrators included.
-
-## Upgrading from 0.2.x
-
-0.3.0 replaces the role check with the permission attributes, which is a breaking change. Deploy it together with the za7-core release that ships the permission voter, map both permissions under `za7_core.permissions`, and roll out both at the same time. Until the voter and the map are in place, every request to both resources gets 403.
-
-The [CHANGELOG](./CHANGELOG.md) lists all changes per release.
-
-## Tests
-
-PHPUnit runs in a CLI-only container, no host PHP required:
+## Usage
 
 ```bash
-docker compose run --rm php
+# Read the failure queue
+curl -H "Authorization: Bearer $TOKEN" \
+  "https://example.com/api/admin/messenger_messages?queueName=failed"
+
+# Count, then delete the failed messages older than 30 days
+bin/console app:messenger-messages:prune --queue=failed --days=30 --dry-run
+bin/console app:messenger-messages:prune --queue=failed --days=30
 ```
+
+| Entry point | Purpose |
+|---|---|
+| `GET /api/admin/messenger_messages` | Messenger messages, filtered by queue and dates |
+| `GET /api/admin/migration_versions` | applied migrations |
+| `POST /api/admin/messenger_messages/prune` | delete old messages of one queue |
+| `app:messenger-messages:prune` | CLI mirror of the prune operation |
+| `PruneMessengerMessages` message | prune from the application's scheduler |
+
+## Features
+
+- Messenger messages as an admin resource, filtered by queue and dates, 25 per page ([docs/resources.md](docs/resources.md))
+- Doctrine migration versions as an admin resource ([docs/resources.md](docs/resources.md))
+- Pruning per queue via REST, CLI and scheduler message, in batches, with dry run ([docs/pruning.md](docs/pruning.md))
+- One JSON Schema validates REST and CLI input and is published as the OpenAPI request body ([docs/pruning.md](docs/pruning.md))
+- Permission attributes instead of roles, declared at a container tag ([docs/permissions.md](docs/permissions.md))
+- Prune operation marked as custom action for admin UIs that list actions ([docs/pruning.md](docs/pruning.md))
+
+## Documentation
+
+Detailed documentation: [docs/README.md](docs/README.md). Changes per release: [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
-MIT © diemeisterei GmbH
-
-<!-- - revised 2026-10-28 (0.3.0: permission attributes, rewrite) -->
-<!-- - revised 2026-11-27 (prune operation named as marked custom action) -->
+MIT, see [LICENSE](LICENSE).

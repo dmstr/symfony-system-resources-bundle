@@ -1,6 +1,6 @@
 {
     "name": "dmstr/symfony-system-resources-bundle",
-    "description": "Read-only API Platform admin resources for Symfony framework-internal tables: messenger_messages, doctrine_migration_versions.",
+    "description": "API Platform admin resources for Symfony framework-internal tables (messenger_messages, doctrine_migration_versions), with per-queue pruning of Messenger messages.",
     "type": "symfony-bundle",
     "license": "MIT",
     "authors": [
@@ -20,12 +20,12 @@
         "symfony/security-bundle": "^7.0",
         "symfony/yaml": "^7.0",
         "dmstr/openapi-json-schema-bundle": "^0.7.0",
-        "symfony/console": "^7.0"
+        "symfony/console": "^7.0",
+        "symfony/expression-language": "^7.0"
     },
     "require-dev": {
         "phpunit/phpunit": "^12.0",
         "symfony/security-core": "^7.0",
-        "symfony/expression-language": "^7.0",
         "ext-pdo_sqlite": "*"
     },
     "autoload": {
